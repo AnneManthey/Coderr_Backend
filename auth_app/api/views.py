@@ -1,13 +1,20 @@
 from rest_framework import status
 from rest_framework.authtoken.models import Token
 from rest_framework.authtoken.serializers import AuthTokenSerializer
-from rest_framework.permissions import AllowAny
+from rest_framework.generics import ListAPIView, RetrieveUpdateAPIView
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from auth_app.models import User
 
-from .serializers import RegistrationSerializer
+from .permissions import IsProfileOwnerOrReadOnly
+from .serializers import (
+    BusinessProfileSerializer,
+    CustomerProfileSerializer,
+    ProfileDetailSerializer,
+    RegistrationSerializer,
+)
 
 
 def build_auth_response(user: User) -> dict:
@@ -51,3 +58,29 @@ class LoginView(APIView):
         serializer.is_valid(raise_exception=True)
         user = serializer.validated_data["user"]
         return Response(build_auth_response(user), status=status.HTTP_200_OK)
+
+
+class ProfileDetailView(RetrieveUpdateAPIView):
+    """Shows any profile, lets users update only their own."""
+
+    queryset = User.objects.all()
+    serializer_class = ProfileDetailSerializer
+    permission_classes = [IsAuthenticated, IsProfileOwnerOrReadOnly]
+    # PUT is not part of the API, only partial updates via PATCH.
+    http_method_names = ["get", "patch", "head", "options"]
+
+
+class BusinessProfileListView(ListAPIView):
+    """Lists all business profiles."""
+
+    queryset = User.objects.filter(type="business")
+    serializer_class = BusinessProfileSerializer
+    permission_classes = [IsAuthenticated]
+
+
+class CustomerProfileListView(ListAPIView):
+    """Lists all customer profiles."""
+
+    queryset = User.objects.filter(type="customer")
+    serializer_class = CustomerProfileSerializer
+    permission_classes = [IsAuthenticated]
