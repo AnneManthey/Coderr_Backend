@@ -1,3 +1,8 @@
+import shutil
+import tempfile
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.authtoken.models import Token
@@ -97,3 +102,42 @@ class ProfileListTests(ProfileTestBase):
             self.assertEqual(
                 response.status_code, status.HTTP_401_UNAUTHORIZED
             )
+
+
+# Temporary media folder so test uploads never land in the real media/.
+TEMP_MEDIA = tempfile.mkdtemp()
+
+
+@override_settings(MEDIA_ROOT=TEMP_MEDIA)
+class ProfileUploadTests(ProfileTestBase):
+    """Tests for uploading a profile picture via PATCH."""
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(TEMP_MEDIA, ignore_errors=True)
+        super().tearDownClass()
+
+    def patch_file(self, name: str):
+        upload = SimpleUploadedFile(name, b"fake-image-bytes")
+        url = reverse("profile-detail", kwargs={"pk": self.customer.id})
+        return self.client.patch(url, {"file": upload}, format="multipart")
+
+    def test_upload_returns_200_and_file_url(self):
+        response = self.patch_file("avatar.jpg")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("profile_pictures/avatar", response.data["file"])
+
+    def test_upload_sets_uploaded_at(self):
+        self.patch_file("avatar.jpg")
+        self.customer.refresh_from_db()
+        self.assertIsNotNone(self.customer.uploaded_at)
+
+    def test_patch_without_file_keeps_uploaded_at_empty(self):
+        url = reverse("profile-detail", kwargs={"pk": self.customer.id})
+        self.client.patch(url, {"location": "Berlin"}, format="json")
+        self.customer.refresh_from_db()
+        self.assertIsNone(self.customer.uploaded_at)
+
+    def test_wrong_extension_returns_400(self):
+        response = self.patch_file("virus.exe")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
