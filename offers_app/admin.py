@@ -1,3 +1,22 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import Offer, OfferDetail
+
+
+class OfferDetailInline(admin.TabularInline):
+    """Shows the three packages directly on the offer page."""
+
+    model = OfferDetail
+    extra = 0
+
+
+@admin.register(Offer)
+class OfferAdmin(admin.ModelAdmin):
+    list_display = ["title", "user", "updated_at"]
+    inlines = [OfferDetailInline]
+
+
+@admin.register(OfferDetail)
+class OfferDetailAdmin(admin.ModelAdmin):
+    list_display = ["offer", "offer_type", "price", "delivery_time_in_days"]
+    list_filter = ["offer_type"]
