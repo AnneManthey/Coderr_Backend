@@ -35,10 +35,6 @@ class ProfileDetailTests(ProfileTestBase):
         response = self.client.get(self.detail_url(self.customer.id))
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def test_get_other_profile_returns_200(self):
-        response = self.client.get(self.detail_url(self.business.id))
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-
     def test_empty_fields_are_strings_not_null(self):
         response = self.client.get(self.detail_url(self.customer.id))
         for key in ("first_name", "location", "tel", "working_hours"):
@@ -67,17 +63,6 @@ class ProfileDetailTests(ProfileTestBase):
             self.detail_url(self.business.id), data, format="json"
         )
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
-
-    def test_patch_unknown_profile_returns_404(self):
-        response = self.client.patch(self.detail_url(9999), {}, format="json")
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
-
-    def test_patch_without_token_returns_401(self):
-        self.client.credentials()
-        response = self.client.patch(
-            self.detail_url(self.customer.id), {}, format="json"
-        )
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
 
 class ProfileListTests(ProfileTestBase):

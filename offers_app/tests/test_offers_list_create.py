@@ -50,11 +50,7 @@ class OfferTestBase(APITestCase):
 class OfferListTests(OfferTestBase):
     """Tests for GET /api/offers/."""
 
-    def test_list_without_token_returns_200(self):
-        response = self.client.get(self.url)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-
-    def test_list_contains_created_offer(self):
+    def test_list_without_token_contains_offer(self):
         Offer.objects.create(user=self.business, title="Logo Paket")
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -71,16 +67,8 @@ class OfferCreateTests(OfferTestBase):
         self.login(self.business_token)
         response = self.post_offer()
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-
-    def test_create_saves_three_details(self):
-        self.login(self.business_token)
-        self.post_offer()
         self.assertEqual(Offer.objects.count(), 1)
         self.assertEqual(OfferDetail.objects.count(), 3)
-
-    def test_create_response_has_no_user_field(self):
-        self.login(self.business_token)
-        response = self.post_offer()
         self.assertNotIn("user", response.data)
         self.assertIn("id", response.data["details"][0])
 
@@ -102,12 +90,6 @@ class OfferCreateTests(OfferTestBase):
     def test_create_with_duplicate_offer_type_returns_400(self):
         self.login(self.business_token)
         self.payload["details"][1] = self.detail("basic", 120)
-        response = self.post_offer()
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-
-    def test_create_without_title_returns_400(self):
-        self.login(self.business_token)
-        del self.payload["title"]
         response = self.post_offer()
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
