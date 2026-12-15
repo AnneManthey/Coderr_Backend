@@ -35,10 +35,39 @@ class OfferDetailLinkSerializer(serializers.ModelSerializer):
         return f"/offerdetails/{obj.id}/"
 
 
+class OfferDetailAbsoluteLinkSerializer(serializers.ModelSerializer):
+    """Package reference with an absolute url, used in the offer detail."""
+
+    url = serializers.HyperlinkedIdentityField(view_name="offerdetail-detail")
+
+    class Meta:
+        model = OfferDetail
+        fields = ["id", "url"]
+
+
 class OfferListSerializer(serializers.ModelSerializer):
     """Offer as shown in the list, details only as links."""
 
     details = OfferDetailLinkSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Offer
+        fields = [
+            "id",
+            "user",
+            "title",
+            "image",
+            "description",
+            "created_at",
+            "updated_at",
+            "details",
+        ]
+
+
+class OfferRetrieveSerializer(serializers.ModelSerializer):
+    """Single offer with absolute package links."""
+
+    details = OfferDetailAbsoluteLinkSerializer(many=True, read_only=True)
 
     class Meta:
         model = Offer
@@ -84,3 +113,35 @@ class OfferCreateSerializer(serializers.ModelSerializer):
             OfferDetail(offer=offer, **detail) for detail in details_data
         )
         return offer
+
+
+class OfferUpdateSerializer(serializers.ModelSerializer):
+    """Updates an offer and its packages, matched by offer_type."""
+
+    image = serializers.FileField(required=False, allow_null=True)
+    details = OfferDetailSerializer(many=True, required=False)
+
+    class Meta:
+        model = Offer
+        fields = ["id", "title", "image", "description", "details"]
+
+    def validate_details(self, value):
+        """Every package to update must name its offer_type."""
+        if any("offer_type" not in detail for detail in value):
+            raise serializers.ValidationError("Each package needs an offer_type.")
+        return value
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        details_data = validated_data.pop("details", [])
+        # "image": null keeps the current image, like when creating.
+        if validated_data.get("image", "") is None:
+            validated_data.pop("image")
+        instance = super().update(instance, validated_data)
+        packages = {detail.offer_type: detail for detail in instance.details.all()}
+        for detail_data in details_data:
+            package = packages[detail_data["offer_type"]]
+            for field, value in detail_data.items():
+                setattr(package, field, value)
+            package.save()
+        return instance
