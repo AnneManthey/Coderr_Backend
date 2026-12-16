@@ -4,8 +4,12 @@ from rest_framework.permissions import IsAuthenticated
 
 from orders_app.models import Order
 
-from .permissions import IsCustomerOrReadOnly
-from .serializers import OrderCreateSerializer, OrderSerializer
+from .permissions import IsCustomerOrReadOnly, IsOrderBusinessUser
+from .serializers import (
+    OrderCreateSerializer,
+    OrderSerializer,
+    OrderStatusSerializer,
+)
 
 
 class OrderListCreateView(generics.ListCreateAPIView):
@@ -26,3 +30,13 @@ class OrderListCreateView(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         serializer.save(customer_user=self.request.user)
+
+
+class OrderStatusUpdateView(generics.UpdateAPIView):
+    """Lets the business user change the status of an order."""
+
+    queryset = Order.objects.all()
+    serializer_class = OrderStatusSerializer
+    permission_classes = [IsAuthenticated, IsOrderBusinessUser]
+    # PUT is not part of the API, it returns 405.
+    http_method_names = ["patch"]

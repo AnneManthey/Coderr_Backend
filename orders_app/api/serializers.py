@@ -54,3 +54,22 @@ class OrderCreateSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         """Answers with the full order instead of the input field."""
         return OrderSerializer(instance).data
+
+
+class OrderStatusSerializer(serializers.ModelSerializer):
+    """Changes the status of an order and nothing else."""
+
+    class Meta:
+        model = Order
+        fields = ["status"]
+
+    def validate(self, attrs):
+        if set(self.initial_data) - {"status"}:
+            raise serializers.ValidationError(
+                "Only the status can be changed."
+            )
+        return attrs
+
+    def to_representation(self, instance):
+        """Answers with the full order."""
+        return OrderSerializer(instance).data
