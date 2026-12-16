@@ -1,6 +1,10 @@
+from django.contrib.auth import get_user_model
 from django.db.models import Q
+from django.shortcuts import get_object_or_404
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from orders_app.models import Order
 
@@ -40,3 +44,24 @@ class OrderStatusUpdateView(generics.UpdateAPIView):
     permission_classes = [IsAuthenticated, IsOrderBusinessUser]
     # PUT is not part of the API, it returns 405.
     http_method_names = ["patch"]
+
+
+class OrderCountView(APIView):
+    """Counts the running orders of a business user."""
+
+    order_status = "in_progress"
+    response_key = "order_count"
+
+    def get(self, request, business_user_id: int):
+        business = get_object_or_404(
+            get_user_model(), pk=business_user_id, type="business"
+        )
+        orders = business.business_orders.filter(status=self.order_status)
+        return Response({self.response_key: orders.count()})
+
+
+class CompletedOrderCountView(OrderCountView):
+    """Counts the completed orders of a business user."""
+
+    order_status = "completed"
+    response_key = "completed_order_count"
