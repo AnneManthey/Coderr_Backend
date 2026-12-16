@@ -1,3 +1,4 @@
+from django.db.models import Min
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
 
@@ -13,11 +14,24 @@ from .serializers import (
 )
 
 
+def offers_with_min_values():
+    """Returns all offers with their lowest price and delivery time."""
+    return (
+        Offer.objects.annotate(
+            min_price=Min("details__price"),
+            min_delivery_time=Min("details__delivery_time_in_days"),
+        )
+        # Django ignores Meta.ordering here, pagination needs a fixed order.
+        .order_by("-updated_at")
+        # Loads all packages in one query instead of one per offer (N+1).
+        .prefetch_related("details")
+    )
+
+
 class OfferListCreateView(generics.ListCreateAPIView):
     """Lists all offers and lets business users create new ones."""
 
-    # Loads all packages in one query instead of one per offer (N+1).
-    queryset = Offer.objects.prefetch_related("details")
+    queryset = offers_with_min_values().select_related("user")
     permission_classes = [IsBusinessOrReadOnly]
 
     def get_serializer_class(self):
@@ -32,7 +46,7 @@ class OfferListCreateView(generics.ListCreateAPIView):
 class OfferDetailView(generics.RetrieveUpdateDestroyAPIView):
     """Shows, updates or deletes a single offer."""
 
-    queryset = Offer.objects.prefetch_related("details")
+    queryset = offers_with_min_values()
     permission_classes = [IsAuthenticated, IsOfferOwnerOrReadOnly]
     # PUT is not part of the API, it returns 405.
     http_method_names = ["get", "patch", "delete"]

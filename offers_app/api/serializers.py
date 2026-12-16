@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django.db import transaction
 from rest_framework import serializers
 
@@ -45,10 +46,21 @@ class OfferDetailAbsoluteLinkSerializer(serializers.ModelSerializer):
         fields = ["id", "url"]
 
 
+class UserDetailsSerializer(serializers.ModelSerializer):
+    """Name data of the offer owner, used in the offer list."""
+
+    class Meta:
+        model = get_user_model()
+        fields = ["first_name", "last_name", "username"]
+
+
 class OfferListSerializer(serializers.ModelSerializer):
     """Offer as shown in the list, details only as links."""
 
     details = OfferDetailLinkSerializer(many=True, read_only=True)
+    min_price = serializers.ReadOnlyField()
+    min_delivery_time = serializers.ReadOnlyField()
+    user_details = UserDetailsSerializer(source="user", read_only=True)
 
     class Meta:
         model = Offer
@@ -61,6 +73,9 @@ class OfferListSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
             "details",
+            "min_price",
+            "min_delivery_time",
+            "user_details",
         ]
 
 
@@ -68,6 +83,8 @@ class OfferRetrieveSerializer(serializers.ModelSerializer):
     """Single offer with absolute package links."""
 
     details = OfferDetailAbsoluteLinkSerializer(many=True, read_only=True)
+    min_price = serializers.ReadOnlyField()
+    min_delivery_time = serializers.ReadOnlyField()
 
     class Meta:
         model = Offer
@@ -80,6 +97,8 @@ class OfferRetrieveSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
             "details",
+            "min_price",
+            "min_delivery_time",
         ]
 
 
