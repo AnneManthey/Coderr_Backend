@@ -1,9 +1,13 @@
 from django.db.models import Min
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import generics
+from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.permissions import IsAuthenticated
 
 from offers_app.models import Offer, OfferDetail
 
+from .filters import OfferFilter
+from .pagination import OfferPagination
 from .permissions import IsBusinessOrReadOnly, IsOfferOwnerOrReadOnly
 from .serializers import (
     OfferCreateSerializer,
@@ -33,6 +37,11 @@ class OfferListCreateView(generics.ListCreateAPIView):
 
     queryset = offers_with_min_values().select_related("user")
     permission_classes = [IsBusinessOrReadOnly]
+    pagination_class = OfferPagination
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
+    filterset_class = OfferFilter
+    search_fields = ["title", "description"]
+    ordering_fields = ["updated_at", "min_price"]
 
     def get_serializer_class(self):
         if self.request.method == "POST":
