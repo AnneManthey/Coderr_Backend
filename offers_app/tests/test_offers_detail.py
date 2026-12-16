@@ -42,6 +42,8 @@ class OfferRetrieveTests(OfferDetailTestBase):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(response.data["details"][0]["url"].startswith("http://"))
+        self.assertEqual(response.data["min_price"], 100)
+        self.assertEqual(response.data["min_delivery_time"], 5)
 
     def test_get_offer_without_token_returns_401(self):
         response = self.client.get(self.url)
