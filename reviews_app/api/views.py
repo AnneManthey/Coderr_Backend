@@ -6,8 +6,8 @@ from rest_framework.permissions import IsAuthenticated
 from reviews_app.models import Review
 
 from .filters import ReviewFilter
-from .permissions import IsCustomerReviewerOrReadOnly
-from .serializers import ReviewSerializer
+from .permissions import IsCustomerReviewerOrReadOnly, IsReviewOwner
+from .serializers import ReviewSerializer, ReviewUpdateSerializer
 
 
 class ReviewListCreateView(generics.ListCreateAPIView):
@@ -22,3 +22,13 @@ class ReviewListCreateView(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         serializer.save(reviewer=self.request.user)
+
+
+class ReviewDetailView(generics.RetrieveUpdateDestroyAPIView):
+    """Lets the author change or delete a review."""
+
+    queryset = Review.objects.all()
+    serializer_class = ReviewUpdateSerializer
+    permission_classes = [IsAuthenticated, IsReviewOwner]
+    # The API has no GET or PUT for a single review, they return 405.
+    http_method_names = ["patch", "delete"]
