@@ -1,0 +1,34 @@
+from rest_framework import serializers
+from rest_framework.exceptions import PermissionDenied
+
+from reviews_app.models import Review
+
+
+class ReviewSerializer(serializers.ModelSerializer):
+    """Reads and creates reviews."""
+
+    class Meta:
+        model = Review
+        fields = [
+            "id",
+            "business_user",
+            "reviewer",
+            "rating",
+            "description",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["reviewer"]
+
+    def validate_business_user(self, value):
+        if value.type != "business":
+            raise serializers.ValidationError("Not a business user.")
+        return value
+
+    def validate(self, attrs):
+        reviewer = self.context["request"].user
+        if reviewer.written_reviews.filter(
+            business_user=attrs["business_user"]
+        ).exists():
+            raise PermissionDenied("You already reviewed this business.")
+        return attrs
