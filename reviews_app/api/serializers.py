@@ -32,3 +32,22 @@ class ReviewSerializer(serializers.ModelSerializer):
         ).exists():
             raise PermissionDenied("You already reviewed this business.")
         return attrs
+
+
+class ReviewUpdateSerializer(serializers.ModelSerializer):
+    """Changes rating and description of a review and nothing else."""
+
+    class Meta:
+        model = Review
+        fields = ["rating", "description"]
+
+    def validate(self, attrs):
+        if set(self.initial_data) - set(self.fields):
+            raise serializers.ValidationError(
+                "Only rating and description can be changed."
+            )
+        return attrs
+
+    def to_representation(self, instance):
+        """Answers with the full review."""
+        return ReviewSerializer(instance).data

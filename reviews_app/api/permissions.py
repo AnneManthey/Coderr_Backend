@@ -11,3 +11,10 @@ class IsCustomerReviewerOrReadOnly(BasePermission):
         if request.user.type != "customer":
             raise NotAuthenticated("Only customers can write reviews.")
         return True
+
+
+class IsReviewOwner(BasePermission):
+    """Allows only the author of a review to change or delete it."""
+
+    def has_object_permission(self, request, view, obj) -> bool:
+        return obj.reviewer == request.user
