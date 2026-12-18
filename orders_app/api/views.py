@@ -49,6 +49,7 @@ class OrderStatusUpdateView(generics.UpdateAPIView):
 class OrderCountView(APIView):
     """Counts the running orders of a business user."""
 
+    permission_classes = [IsAuthenticated]
     order_status = "in_progress"
     response_key = "order_count"
 
