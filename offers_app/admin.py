@@ -20,3 +20,5 @@ class OfferAdmin(admin.ModelAdmin):
 class OfferDetailAdmin(admin.ModelAdmin):
     list_display = ["offer", "offer_type", "price", "delivery_time_in_days"]
     list_filter = ["offer_type"]
+    # __str__ reads the offer title, so load it in one query.
+    list_select_related = ["offer"]

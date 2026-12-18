@@ -21,11 +21,13 @@ class ReviewSerializer(serializers.ModelSerializer):
         read_only_fields = ["reviewer"]
 
     def validate_business_user(self, value):
+        """Only business users can be reviewed."""
         if value.type != "business":
             raise serializers.ValidationError("Not a business user.")
         return value
 
     def validate(self, attrs):
+        """Allows one review per customer and business user, else 403."""
         reviewer = self.context["request"].user
         if reviewer.written_reviews.filter(
             business_user=attrs["business_user"]
@@ -42,6 +44,7 @@ class ReviewUpdateSerializer(serializers.ModelSerializer):
         fields = ["rating", "description"]
 
     def validate(self, attrs):
+        """Rejects requests that contain any other field."""
         if set(self.initial_data) - set(self.fields):
             raise serializers.ValidationError(
                 "Only rating and description can be changed."

@@ -158,13 +158,3 @@ REST_FRAMEWORK = {
     # Prices are returned as numbers, not as strings.
     'COERCE_DECIMAL_TO_STRING': False,
 }
-
-
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}

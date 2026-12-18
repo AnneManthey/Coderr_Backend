@@ -6,7 +6,7 @@ from orders_app.tests.test_orders_list_create import OrderTestBase
 
 
 class OrderCountTestBase(OrderTestBase):
-    """Adds two running and one completed order, plus one of another business."""
+    """Adds two running and one completed order, plus one of another."""
 
     def setUp(self):
         super().setUp()

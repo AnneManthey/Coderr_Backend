@@ -16,7 +16,9 @@ class OfferDetailTestBase(OfferTestBase):
             "other", "other@mail.de", "pass12345", type="business"
         )
         self.other_token = Token.objects.create(user=self.other_business)
-        self.offer = Offer.objects.create(user=self.business, title="Logo Paket")
+        self.offer = Offer.objects.create(
+            user=self.business, title="Logo Paket"
+        )
         for offer_type, price in [
             ("basic", 100),
             ("standard", 200),
@@ -41,7 +43,8 @@ class OfferRetrieveTests(OfferDetailTestBase):
         self.login(self.customer_token)
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertTrue(response.data["details"][0]["url"].startswith("http://"))
+        url = response.data["details"][0]["url"]
+        self.assertTrue(url.startswith("http://"))
         self.assertEqual(response.data["min_price"], 100)
         self.assertEqual(response.data["min_delivery_time"], 5)
 
@@ -123,7 +126,9 @@ class OfferDetailRetrieveTests(OfferDetailTestBase):
     def setUp(self):
         super().setUp()
         self.basic = self.offer.details.get(offer_type="basic")
-        self.detail_url = reverse("offerdetail-detail", kwargs={"pk": self.basic.id})
+        self.detail_url = reverse(
+            "offerdetail-detail", kwargs={"pk": self.basic.id}
+        )
 
     def test_get_offerdetail_returns_200(self):
         self.login(self.customer_token)

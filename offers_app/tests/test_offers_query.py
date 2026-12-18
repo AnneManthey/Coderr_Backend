@@ -17,7 +17,7 @@ class OfferQueryTestBase(OfferTestBase):
         self.create_offer(self.other_business, "Webseite", 300, 2)
 
     def create_offer(self, user, title: str, price: int, days: int):
-        """Creates an offer whose packages start at the given price and days."""
+        """Creates an offer whose packages start at the given values."""
         offer = Offer.objects.create(user=user, title=title)
         for step, offer_type in enumerate(["basic", "standard", "premium"]):
             OfferDetail.objects.create(

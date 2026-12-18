@@ -67,7 +67,8 @@ class OfferDetailView(generics.RetrieveUpdateDestroyAPIView):
 
 
 class OfferDetailRetrieveView(generics.RetrieveAPIView):
-    """Shows a single package, login required by the default permission."""
+    """Shows a single package, login required."""
 
     queryset = OfferDetail.objects.all()
     serializer_class = OfferDetailSerializer
+    permission_classes = [IsAuthenticated]

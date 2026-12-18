@@ -1,6 +1,10 @@
 from django.urls import path
 
-from .views import OfferDetailRetrieveView, OfferDetailView, OfferListCreateView
+from .views import (
+    OfferDetailRetrieveView,
+    OfferDetailView,
+    OfferListCreateView,
+)
 
 urlpatterns = [
     path("offers/", OfferListCreateView.as_view(), name="offer-list"),

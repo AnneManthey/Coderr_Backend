@@ -117,7 +117,8 @@ class OfferCreateSerializer(serializers.ModelSerializer):
         offer_types = [detail["offer_type"] for detail in value]
         if len(value) != 3 or set(offer_types) != OFFER_TYPES:
             raise serializers.ValidationError(
-                "An offer needs exactly one basic, standard and premium package."
+                "An offer needs exactly one basic, standard and premium "
+                "package."
             )
         return value
 
@@ -147,7 +148,9 @@ class OfferUpdateSerializer(serializers.ModelSerializer):
     def validate_details(self, value):
         """Every package to update must name its offer_type."""
         if any("offer_type" not in detail for detail in value):
-            raise serializers.ValidationError("Each package needs an offer_type.")
+            raise serializers.ValidationError(
+                "Each package needs an offer_type."
+            )
         return value
 
     @transaction.atomic
@@ -157,7 +160,9 @@ class OfferUpdateSerializer(serializers.ModelSerializer):
         if validated_data.get("image", "") is None:
             validated_data.pop("image")
         instance = super().update(instance, validated_data)
-        packages = {detail.offer_type: detail for detail in instance.details.all()}
+        packages = {
+            detail.offer_type: detail for detail in instance.details.all()
+        }
         for detail_data in details_data:
             package = packages[detail_data["offer_type"]]
             for field, value in detail_data.items():
