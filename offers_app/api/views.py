@@ -44,11 +44,13 @@ class OfferListCreateView(generics.ListCreateAPIView):
     ordering_fields = ["updated_at", "min_price"]
 
     def get_serializer_class(self):
+        """Uses the create serializer for POST, else the list one."""
         if self.request.method == "POST":
             return OfferCreateSerializer
         return OfferListSerializer
 
     def perform_create(self, serializer):
+        """Sets the logged-in user as the owner of the offer."""
         serializer.save(user=self.request.user)
 
 
@@ -61,6 +63,7 @@ class OfferDetailView(generics.RetrieveUpdateDestroyAPIView):
     http_method_names = ["get", "patch", "delete"]
 
     def get_serializer_class(self):
+        """Uses the read serializer for GET, else the update one."""
         if self.request.method == "GET":
             return OfferRetrieveSerializer
         return OfferUpdateSerializer

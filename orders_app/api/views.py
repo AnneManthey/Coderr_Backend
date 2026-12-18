@@ -22,17 +22,20 @@ class OrderListCreateView(generics.ListCreateAPIView):
     permission_classes = [IsAuthenticated, IsCustomerOrReadOnly]
 
     def get_queryset(self):
+        """Returns only orders where the user is customer or business."""
         user = self.request.user
         return Order.objects.filter(
             Q(customer_user=user) | Q(business_user=user)
         )
 
     def get_serializer_class(self):
+        """Uses the create serializer for POST, else the full one."""
         if self.request.method == "POST":
             return OrderCreateSerializer
         return OrderSerializer
 
     def perform_create(self, serializer):
+        """Sets the logged-in user as the customer of the order."""
         serializer.save(customer_user=self.request.user)
 
 
@@ -54,6 +57,7 @@ class OrderCountView(APIView):
     response_key = "order_count"
 
     def get(self, request, business_user_id: int):
+        """Returns the order count, 404 if the user is no business."""
         business = get_object_or_404(
             get_user_model(), pk=business_user_id, type="business"
         )

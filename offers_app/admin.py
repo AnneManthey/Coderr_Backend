@@ -12,12 +12,16 @@ class OfferDetailInline(admin.TabularInline):
 
 @admin.register(Offer)
 class OfferAdmin(admin.ModelAdmin):
+    """Lists offers and edits their packages on the same page."""
+
     list_display = ["title", "user", "updated_at"]
     inlines = [OfferDetailInline]
 
 
 @admin.register(OfferDetail)
 class OfferDetailAdmin(admin.ModelAdmin):
+    """Lists single packages with their offer, type and price."""
+
     list_display = ["offer", "offer_type", "price", "delivery_time_in_days"]
     list_filter = ["offer_type"]
     # __str__ reads the offer title, so load it in one query.

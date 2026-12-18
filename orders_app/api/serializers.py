@@ -36,6 +36,7 @@ class OrderCreateSerializer(serializers.ModelSerializer):
         fields = ["offer_detail_id"]
 
     def create(self, validated_data):
+        """Copies the chosen package into a new order, 404 if unknown."""
         detail = get_object_or_404(
             OfferDetail.objects.select_related("offer"),
             pk=validated_data["offer_detail_id"],
@@ -64,6 +65,7 @@ class OrderStatusSerializer(serializers.ModelSerializer):
         fields = ["status"]
 
     def validate(self, attrs):
+        """Rejects requests that contain any field besides status."""
         if set(self.initial_data) - {"status"}:
             raise serializers.ValidationError(
                 "Only the status can be changed."

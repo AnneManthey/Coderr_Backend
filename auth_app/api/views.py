@@ -36,6 +36,7 @@ class RegistrationView(APIView):
     authentication_classes = []
 
     def post(self, request):
+        """Creates the user and answers with token and user data."""
         serializer = RegistrationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
@@ -52,6 +53,7 @@ class LoginView(APIView):
     authentication_classes = []
 
     def post(self, request):
+        """Checks the credentials and answers with token and user data."""
         serializer = AuthTokenSerializer(
             data=request.data, context={"request": request}
         )

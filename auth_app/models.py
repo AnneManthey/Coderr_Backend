@@ -28,4 +28,5 @@ class User(AbstractUser):
     uploaded_at = models.DateTimeField(null=True, blank=True)
 
     def __str__(self) -> str:
+        """Returns the username with the user type."""
         return f"{self.username} ({self.type})"

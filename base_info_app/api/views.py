@@ -21,6 +21,7 @@ class BaseInfoView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request):
+        """Returns review, rating, business and offer figures."""
         business_users = get_user_model().objects.filter(type="business")
         return Response(
             {

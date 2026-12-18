@@ -33,6 +33,7 @@ class OfferDetailLinkSerializer(serializers.ModelSerializer):
         fields = ["id", "url"]
 
     def get_url(self, obj) -> str:
+        """Returns the short path of the package."""
         return f"/offerdetails/{obj.id}/"
 
 
@@ -124,6 +125,7 @@ class OfferCreateSerializer(serializers.ModelSerializer):
 
     @transaction.atomic
     def create(self, validated_data):
+        """Saves the offer and its three packages in one transaction."""
         details_data = validated_data.pop("details")
         # The frontend sends "image": null, the model stores an empty string.
         if validated_data.get("image") is None:
@@ -155,6 +157,7 @@ class OfferUpdateSerializer(serializers.ModelSerializer):
 
     @transaction.atomic
     def update(self, instance, validated_data):
+        """Changes the offer, then each named package by its offer_type."""
         details_data = validated_data.pop("details", [])
         # "image": null keeps the current image, like when creating.
         if validated_data.get("image", "") is None:

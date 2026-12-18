@@ -21,6 +21,7 @@ class ReviewListCreateView(generics.ListCreateAPIView):
     ordering_fields = ["updated_at", "rating"]
 
     def perform_create(self, serializer):
+        """Sets the logged-in user as the reviewer."""
         serializer.save(reviewer=self.request.user)
 
 
