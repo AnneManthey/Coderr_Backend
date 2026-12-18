@@ -81,6 +81,20 @@ class OfferUpdateTests(OfferDetailTestBase):
         response = self.client.patch(self.url, data, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
+    def test_patch_without_offer_type_returns_400(self):
+        self.login(self.business_token)
+        data = {"details": [{"price": 150}]}
+        response = self.client.patch(self.url, data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_patch_with_null_image_keeps_offer(self):
+        self.login(self.business_token)
+        data = {"title": "New title", "image": None}
+        response = self.client.patch(self.url, data, format="json")
+        self.offer.refresh_from_db()
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(self.offer.title, "New title")
+
     def test_other_business_cannot_patch_returns_403(self):
         self.login(self.other_token)
         response = self.patch_basic_price()
