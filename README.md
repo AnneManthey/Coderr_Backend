@@ -12,8 +12,8 @@ REST API for Coderr, a freelancer platform where customers find and order servic
 ### Setup
 
 ```bash
-git clone <repository-url>
-cd "Coderr Backend"
+git clone https://github.com/AnneManthey/Coderr_Backend.git
+cd Coderr_Backend
 ```
 
 Create and activate a virtual environment:

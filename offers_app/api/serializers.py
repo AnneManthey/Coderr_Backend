@@ -148,10 +148,13 @@ class OfferUpdateSerializer(serializers.ModelSerializer):
         fields = ["id", "title", "image", "description", "details"]
 
     def validate_details(self, value):
-        """Every package to update must name its offer_type."""
-        if any("offer_type" not in detail for detail in value):
+        """Every package to update must name an existing offer_type."""
+        existing = {
+            package.offer_type for package in self.instance.details.all()
+        }
+        if any(detail.get("offer_type") not in existing for detail in value):
             raise serializers.ValidationError(
-                "Each package needs an offer_type."
+                "Each package needs an existing offer_type."
             )
         return value
 

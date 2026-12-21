@@ -90,6 +90,12 @@ class OfferUpdateTests(OfferDetailTestBase):
         response = self.client.patch(self.url, data, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
+    def test_patch_missing_package_returns_400(self):
+        self.login(self.business_token)
+        self.offer.details.filter(offer_type="basic").delete()
+        response = self.patch_basic_price()
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
     def test_patch_with_null_image_keeps_offer(self):
         self.login(self.business_token)
         data = {"title": "New title", "image": None}
