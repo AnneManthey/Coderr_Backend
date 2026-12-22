@@ -19,15 +19,18 @@ from .serializers import (
 
 
 def offers_with_min_values():
-    """Returns all offers with their lowest price and delivery time."""
+    """Returns all offers with their lowest price and delivery time.
+
+    The order is set explicitly, because Django ignores Meta.ordering
+    here and pagination needs a fixed order. All packages are loaded in
+    one query instead of one per offer (N+1).
+    """
     return (
         Offer.objects.annotate(
             min_price=Min("details__price"),
             min_delivery_time=Min("details__delivery_time_in_days"),
         )
-        # Django ignores Meta.ordering here, pagination needs a fixed order.
         .order_by("-updated_at")
-        # Loads all packages in one query instead of one per offer (N+1).
         .prefetch_related("details")
     )
 
@@ -55,11 +58,13 @@ class OfferListCreateView(generics.ListCreateAPIView):
 
 
 class OfferDetailView(generics.RetrieveUpdateDestroyAPIView):
-    """Shows, updates or deletes a single offer."""
+    """Shows, updates or deletes a single offer.
+
+    PUT is not part of the API, it returns 405.
+    """
 
     queryset = offers_with_min_values()
     permission_classes = [IsAuthenticated, IsOfferOwnerOrReadOnly]
-    # PUT is not part of the API, it returns 405.
     http_method_names = ["get", "patch", "delete"]
 
     def get_serializer_class(self):

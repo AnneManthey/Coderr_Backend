@@ -4,7 +4,10 @@ from django.db import models
 
 
 class Offer(models.Model):
-    """Offer of a business user, made up of three packages (details)."""
+    """Offer of a business user, made up of three packages (details).
+
+    The fixed default order keeps the pagination stable.
+    """
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -24,7 +27,6 @@ class Offer(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        # A fixed order keeps the pagination stable.
         ordering = ["-updated_at"]
 
     def __str__(self) -> str:
@@ -33,7 +35,11 @@ class Offer(models.Model):
 
 
 class OfferDetail(models.Model):
-    """One package of an offer: basic, standard or premium."""
+    """One package of an offer: basic, standard or premium.
+
+    A value of -1 for revisions presumably means unlimited revisions in
+    the frontend.
+    """
 
     OFFER_TYPE_CHOICES = [
         ("basic", "Basic"),
@@ -47,7 +53,6 @@ class OfferDetail(models.Model):
         related_name="details",
     )
     title = models.CharField(max_length=255)
-    # -1 presumably means unlimited revisions in the frontend.
     revisions = models.IntegerField(validators=[MinValueValidator(-1)])
     delivery_time_in_days = models.PositiveIntegerField()
     price = models.DecimalField(

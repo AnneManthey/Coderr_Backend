@@ -40,12 +40,14 @@ class OrderListCreateView(generics.ListCreateAPIView):
 
 
 class OrderStatusUpdateView(generics.UpdateAPIView):
-    """Lets the business user change the status of an order."""
+    """Lets the business user change the status of an order.
+
+    PUT is not part of the API, it returns 405.
+    """
 
     queryset = Order.objects.all()
     serializer_class = OrderStatusSerializer
     permission_classes = [IsAuthenticated, IsOrderBusinessUser]
-    # PUT is not part of the API, it returns 405.
     http_method_names = ["patch"]
 
 

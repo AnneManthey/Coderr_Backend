@@ -20,9 +20,11 @@ class OfferAdmin(admin.ModelAdmin):
 
 @admin.register(OfferDetail)
 class OfferDetailAdmin(admin.ModelAdmin):
-    """Lists single packages with their offer, type and price."""
+    """Lists single packages with their offer, type and price.
+
+    __str__ reads the offer title, so the offer is loaded in one query.
+    """
 
     list_display = ["offer", "offer_type", "price", "delivery_time_in_days"]
     list_filter = ["offer_type"]
-    # __str__ reads the offer title, so load it in one query.
     list_select_related = ["offer"]

@@ -15,9 +15,11 @@ def average_rating() -> float:
 
 
 class BaseInfoView(APIView):
-    """Shows the platform figures for the start page."""
+    """Shows the platform figures for the start page.
 
-    # Open on purpose: the start page is visible without login.
+    Open on purpose: the start page is visible without login.
+    """
+
     permission_classes = [AllowAny]
 
     def get(self, request):

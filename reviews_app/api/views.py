@@ -26,10 +26,12 @@ class ReviewListCreateView(generics.ListCreateAPIView):
 
 
 class ReviewDetailView(generics.RetrieveUpdateDestroyAPIView):
-    """Lets the author change or delete a review."""
+    """Lets the author change or delete a review.
+
+    The API has no GET or PUT for a single review, they return 405.
+    """
 
     queryset = Review.objects.all()
     serializer_class = ReviewUpdateSerializer
     permission_classes = [IsAuthenticated, IsReviewOwner]
-    # The API has no GET or PUT for a single review, they return 405.
     http_method_names = ["patch", "delete"]

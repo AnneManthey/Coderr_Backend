@@ -89,13 +89,16 @@ class ProfileListTests(ProfileTestBase):
             )
 
 
-# Temporary media folder so test uploads never land in the real media/.
 TEMP_MEDIA = tempfile.mkdtemp()
 
 
 @override_settings(MEDIA_ROOT=TEMP_MEDIA)
 class ProfileUploadTests(ProfileTestBase):
-    """Tests for uploading a profile picture via PATCH."""
+    """Tests for uploading a profile picture via PATCH.
+
+    Uses a temporary media folder, so test uploads never land in the
+    real media/.
+    """
 
     @classmethod
     def tearDownClass(cls):

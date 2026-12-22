@@ -4,7 +4,11 @@ from django.db import models
 
 
 class User(AbstractUser):
-    """Platform user with profile data, either customer or business."""
+    """Platform user with profile data, either customer or business.
+
+    uploaded_at is set when a profile picture is uploaded and is empty
+    until then.
+    """
 
     TYPE_CHOICES = [
         ("customer", "Customer"),
@@ -24,7 +28,6 @@ class User(AbstractUser):
     tel = models.CharField(max_length=30, blank=True)
     description = models.TextField(blank=True)
     working_hours = models.CharField(max_length=50, blank=True)
-    # Set when a profile picture is uploaded, empty until then.
     uploaded_at = models.DateTimeField(null=True, blank=True)
 
     def __str__(self) -> str:

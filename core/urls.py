@@ -1,4 +1,8 @@
-"""URL configuration for the Coderr backend."""
+"""URL configuration for the Coderr backend.
+
+Uploaded files are served here during development, which only works
+with DEBUG=True.
+"""
 
 from django.conf import settings
 from django.conf.urls.static import static
@@ -14,5 +18,4 @@ urlpatterns = [
     path("api/", include("base_info_app.api.urls")),
 ]
 
-# Serves uploaded files during development (only active with DEBUG=True).
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

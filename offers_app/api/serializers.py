@@ -125,9 +125,12 @@ class OfferCreateSerializer(serializers.ModelSerializer):
 
     @transaction.atomic
     def create(self, validated_data):
-        """Saves the offer and its three packages in one transaction."""
+        """Saves the offer and its three packages in one transaction.
+
+        The frontend sends "image": null, but the model stores an empty
+        string, so a null image is dropped.
+        """
         details_data = validated_data.pop("details")
-        # The frontend sends "image": null, the model stores an empty string.
         if validated_data.get("image") is None:
             validated_data.pop("image", None)
         offer = Offer.objects.create(**validated_data)
@@ -160,9 +163,11 @@ class OfferUpdateSerializer(serializers.ModelSerializer):
 
     @transaction.atomic
     def update(self, instance, validated_data):
-        """Changes the offer, then each named package by its offer_type."""
+        """Changes the offer, then each named package by its offer_type.
+
+        As when creating, "image": null keeps the current image.
+        """
         details_data = validated_data.pop("details", [])
-        # "image": null keeps the current image, like when creating.
         if validated_data.get("image", "") is None:
             validated_data.pop("image")
         instance = super().update(instance, validated_data)

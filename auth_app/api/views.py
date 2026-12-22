@@ -29,10 +29,13 @@ def build_auth_response(user: User) -> dict:
 
 
 class RegistrationView(APIView):
-    """Registers a new customer or business user."""
+    """Registers a new customer or business user.
+
+    Authentication is switched off, so a stale token in the header
+    cannot block the request.
+    """
 
     permission_classes = [AllowAny]
-    # Ignore stale tokens in the header so they cannot block the request.
     authentication_classes = []
 
     def post(self, request):
@@ -46,10 +49,13 @@ class RegistrationView(APIView):
 
 
 class LoginView(APIView):
-    """Logs a user in and returns their token."""
+    """Logs a user in and returns their token.
+
+    Authentication is switched off, so a stale token in the header
+    cannot block the request.
+    """
 
     permission_classes = [AllowAny]
-    # Ignore stale tokens in the header so they cannot block the request.
     authentication_classes = []
 
     def post(self, request):
@@ -63,12 +69,14 @@ class LoginView(APIView):
 
 
 class ProfileDetailView(RetrieveUpdateAPIView):
-    """Shows any profile, lets users update only their own."""
+    """Shows any profile, lets users update only their own.
+
+    PUT is not part of the API, only partial updates via PATCH.
+    """
 
     queryset = User.objects.all()
     serializer_class = ProfileDetailSerializer
     permission_classes = [IsAuthenticated, IsProfileOwnerOrReadOnly]
-    # PUT is not part of the API, only partial updates via PATCH.
     http_method_names = ["get", "patch", "head", "options"]
 
 
