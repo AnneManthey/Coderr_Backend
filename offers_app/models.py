@@ -50,7 +50,9 @@ class OfferDetail(models.Model):
     # -1 presumably means unlimited revisions in the frontend.
     revisions = models.IntegerField(validators=[MinValueValidator(-1)])
     delivery_time_in_days = models.PositiveIntegerField()
-    price = models.DecimalField(max_digits=10, decimal_places=2)
+    price = models.DecimalField(
+        max_digits=10, decimal_places=2, validators=[MinValueValidator(0)]
+    )
     features = models.JSONField(default=list)
     offer_type = models.CharField(max_length=10, choices=OFFER_TYPE_CHOICES)
 
