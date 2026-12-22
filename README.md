@@ -106,7 +106,7 @@ Query parameters:
 - Uploaded profile and offer images are stored in `media/` and served at `/media/` while `DEBUG` is on. Allowed file types: jpg, jpeg, png, gif, webp.
 - The offer list returns 6 offers per page by default, up to 100 with `page_size`.
 - CORS allows `http://localhost:4200` and `http://127.0.0.1:5500`.
-- A user without a customer profile gets 401 when writing a review, a second review for the same business user gets 403.
+- A user without a customer profile gets 403 when writing a review, a second review for the same business user gets 403.
 - Password strength rules are not enforced on registration.
 - The frontend is not part of this repository.
 

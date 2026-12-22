@@ -58,10 +58,10 @@ class ReviewCreateTests(ReviewTestBase):
         response = self.post_review(self.business)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
-    def test_business_cannot_review_returns_401(self):
+    def test_business_cannot_review_returns_403(self):
         self.login(self.business)
         response = self.post_review(self.business)
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_rating_above_five_returns_400(self):
         self.login(self.customer)
@@ -79,9 +79,12 @@ class ReviewListTests(ReviewTestBase):
     """Tests for GET /api/reviews/."""
 
     def setUp(self):
+        """Creates two reviews.
+
+        The lower rating is older, so the default order puts it last.
+        """
         super().setUp()
         self.other = self.create_user("other", "customer")
-        # The lower rating is older, so the default order puts it last.
         self.low = self.create_review(self.customer, 2)
         self.high = self.create_review(self.other, 5)
 

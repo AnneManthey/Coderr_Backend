@@ -1,17 +1,16 @@
-from rest_framework.exceptions import NotAuthenticated
 from rest_framework.permissions import SAFE_METHODS, BasePermission
 
 
 class IsCustomerReviewerOrReadOnly(BasePermission):
     """Allows only customers to write reviews."""
 
+    message = "Only customers can write reviews."
+
     def has_permission(self, request, view) -> bool:
-        """Lets everyone read, others than customers get a 401."""
+        """Lets everyone read, only customers write."""
         if request.method in SAFE_METHODS:
             return True
-        if request.user.type != "customer":
-            raise NotAuthenticated("Only customers can write reviews.")
-        return True
+        return request.user.type == "customer"
 
 
 class IsReviewOwner(BasePermission):
