@@ -72,6 +72,12 @@ class OfferCreateTests(OfferTestBase):
         self.assertNotIn("user", response.data)
         self.assertIn("id", response.data["details"][0])
 
+    def test_negative_price_returns_400(self):
+        self.login(self.business_token)
+        self.payload["details"][0]["price"] = -50
+        response = self.post_offer()
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
     def test_create_without_token_returns_401(self):
         response = self.post_offer()
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
