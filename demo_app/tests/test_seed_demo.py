@@ -2,7 +2,10 @@ from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import TestCase
+from django.urls import reverse
+from rest_framework.test import APITestCase
 
 from demo_app.management.commands.seed_demo import Command
 from offers_app.models import Offer, OfferDetail
@@ -215,3 +218,38 @@ class SeedDemoTransactionTests(TestCase):
         business = User.objects.get(username="demo_business")
         self.assertEqual(business.location, "Edited")
         self.assertEqual(Review.objects.count(), 4)
+
+
+class DemoLoginEmailTests(APITestCase):
+    """Tests that visitors cannot change a demo e-mail."""
+
+    def test_demo_account_cannot_change_its_email(self):
+        """The profile update is rejected and nothing is saved."""
+        call_command("seed_demo", verbosity=0)
+        user = User.objects.get(username="demo_business")
+        self.client.force_authenticate(user)
+
+        response = self.client.patch(
+            reverse("profile-detail", args=[user.pk]),
+            {"email": "other@test.de"},
+        )
+
+        self.assertEqual(response.status_code, 400)
+        user.refresh_from_db()
+        self.assertEqual(user.email, "demo_business@example.com")
+
+
+class SeedDemoClashTests(TestCase):
+    """Tests for real accounts that use a demo name."""
+
+    def test_aborts_instead_of_taking_over_a_real_account(self):
+        """The command stops and leaves the account as it was."""
+        User.objects.create_user(
+            username="demo_tom", email="tom@test.de", type="business"
+        )
+
+        with self.assertRaises(CommandError):
+            call_command("seed_demo", verbosity=0)
+
+        user = User.objects.get(username="demo_tom")
+        self.assertEqual(user.email, "tom@test.de")

@@ -114,7 +114,7 @@ python manage.py seed_demo
 
 These credentials are public on purpose, the frontend offers a one-click login with them. The accounts have no admin rights.
 
-Running the command again resets the demo accounts: their profiles, offers, orders and reviews are restored, including anything other users did with them. Accounts that do not belong to the demo are not changed.
+Running the command again resets the demo accounts: their profiles, offers, orders and reviews are restored, including anything other users did with them. Accounts that do not belong to the demo are kept, but lose orders and reviews they shared with demo accounts. The command stops if such an account uses a demo username or e-mail. The demo logins cannot change their e-mail.
 
 ## Notes
 

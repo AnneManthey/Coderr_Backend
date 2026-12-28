@@ -86,3 +86,10 @@ DEMO_PROFILES = {
         "working_hours": "9 bis 17 Uhr",
     },
 }
+
+DEMO_LOGINS = ("demo_customer", "demo_business")
+
+
+def demo_email(username: str) -> str:
+    """Returns the e-mail address of a demo account."""
+    return f"{username}@example.com"

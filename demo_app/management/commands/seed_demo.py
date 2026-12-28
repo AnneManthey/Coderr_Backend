@@ -1,14 +1,19 @@
-from django.contrib.auth import get_user_model
-from django.core.management.base import BaseCommand
+from collections.abc import Iterable
+
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.db.models import Q
 
-from demo_app.demo_data import DEMO_OFFERS, DEMO_PROFILES, DEMO_REVIEWS
+from auth_app.models import User
+from demo_app.demo_data import (
+    DEMO_OFFERS,
+    DEMO_PROFILES,
+    DEMO_REVIEWS,
+    demo_email,
+)
 from offers_app.models import Offer, OfferDetail
 from orders_app.models import Order
 from reviews_app.models import Review
-
-User = get_user_model()
 
 # Public on purpose: the frontend offers a one-click login with these
 # demo accounts. They have no admin rights. Never reuse this password.
@@ -53,8 +58,9 @@ class Command(BaseCommand):
     help = "Creates or resets the Coderr demo data."
 
     @transaction.atomic
-    def handle(self, *args, **options) -> None:
+    def handle(self, *args: object, **options: object) -> None:
         """Seeds the demo accounts, offers, orders and reviews."""
+        self._abort_on_foreign_accounts()
         accounts = self._seed_accounts(DEMO_ACCOUNTS, DEMO_PASSWORD)
         accounts |= self._seed_accounts(DEMO_REVIEWERS, None)
         self._delete_demo_content(accounts.values())
@@ -63,7 +69,22 @@ class Command(BaseCommand):
         self._seed_orders(accounts["demo_customer"], business)
         self._seed_reviews(accounts, business)
 
-    def _seed_accounts(self, entries: list, password: str | None) -> dict:
+    def _abort_on_foreign_accounts(self) -> None:
+        """Stops if a real account uses a demo name or e-mail."""
+        for username, *_ in DEMO_ACCOUNTS + DEMO_REVIEWERS:
+            email = demo_email(username)
+            clashes = User.objects.filter(
+                Q(username=username) | Q(email=email)
+            ).exclude(username=username, email=email)
+            if clashes.exists():
+                raise CommandError(
+                    f"'{clashes[0].username}' is not a demo account "
+                    "but uses a demo name or e-mail."
+                )
+
+    def _seed_accounts(
+        self, entries: list[tuple], password: str | None
+    ) -> dict[str, User]:
         """Creates or overwrites accounts, keyed by username."""
         return {
             entry[0]: self._seed_account(*entry, password)
@@ -77,7 +98,7 @@ class Command(BaseCommand):
         first_name: str,
         last_name: str,
         password: str | None,
-    ):
+    ) -> User:
         """Creates or overwrites one account, None blocks the login."""
         user, _ = User.objects.update_or_create(
             username=username,
@@ -87,7 +108,7 @@ class Command(BaseCommand):
                 "type": user_type,
                 "first_name": first_name,
                 "last_name": last_name,
-                "email": f"{username}@example.com",
+                "email": demo_email(username),
                 "is_staff": False,
                 "is_superuser": False,
             },
@@ -96,7 +117,7 @@ class Command(BaseCommand):
         user.save()
         return user
 
-    def _delete_demo_content(self, users) -> None:
+    def _delete_demo_content(self, users: Iterable[User]) -> None:
         """Removes offers, orders and reviews of the demo accounts."""
         Offer.objects.filter(user__in=users).delete()
         Order.objects.filter(
@@ -106,7 +127,7 @@ class Command(BaseCommand):
             Q(reviewer__in=users) | Q(business_user__in=users)
         ).delete()
 
-    def _seed_offers(self, business) -> None:
+    def _seed_offers(self, business: User) -> None:
         """Creates the demo offers of the business account."""
         for data in DEMO_OFFERS:
             offer = Offer.objects.create(
@@ -129,7 +150,7 @@ class Command(BaseCommand):
                 features=data["features"][: index + 1],
             )
 
-    def _seed_orders(self, customer, business) -> None:
+    def _seed_orders(self, customer: User, business: User) -> None:
         """Orders one basic package per status entry."""
         packages = OfferDetail.objects.filter(
             offer__user=business, offer_type="basic"
@@ -147,7 +168,9 @@ class Command(BaseCommand):
                 status=status,
             )
 
-    def _seed_reviews(self, accounts: dict, business) -> None:
+    def _seed_reviews(
+        self, accounts: dict[str, User], business: User
+    ) -> None:
         """Creates the reviews about the demo business."""
         for username, rating, description in DEMO_REVIEWS:
             Review.objects.create(

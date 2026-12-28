@@ -2,6 +2,7 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from auth_app.models import User
+from demo_app.demo_data import DEMO_LOGINS
 
 
 class RegistrationSerializer(serializers.ModelSerializer):
@@ -64,6 +65,15 @@ class ProfileDetailSerializer(ProfileBaseSerializer):
             "created_at",
         ]
         read_only_fields = ["username", "type"]
+
+    def validate_email(self, value: str) -> str:
+        """Keeps the e-mail of the public demo accounts unchanged."""
+        is_demo = self.instance.username in DEMO_LOGINS
+        if is_demo and value != self.instance.email:
+            raise serializers.ValidationError(
+                "The e-mail of a demo account cannot be changed."
+            )
+        return value
 
     def update(self, instance: User, validated_data: dict) -> User:
         """Updates the profile and stamps the time of a new upload."""
