@@ -99,6 +99,23 @@ Query parameters:
 - `/offers/`: `creator_id`, `min_price`, `max_delivery_time`, `search` (title, description), `ordering` (`updated_at`, `min_price`), `page`, `page_size`
 - `/reviews/`: `business_user_id`, `reviewer_id`, `ordering` (`updated_at`, `rating`)
 
+## Demo data
+
+Fill the database with example offers, orders and reviews:
+
+```bash
+python manage.py seed_demo
+```
+
+| Username | Password | Type |
+|---|---|---|
+| `demo_customer` | `coderr-demo` | customer |
+| `demo_business` | `coderr-demo` | business |
+
+These credentials are public on purpose, the frontend offers a one-click login with them. The accounts have no admin rights.
+
+Running the command again resets the demo accounts: their profiles, offers, orders and reviews are restored, including anything other users did with them. Accounts that do not belong to the demo are not changed.
+
 ## Notes
 
 - The `SECRET_KEY` is loaded from `.env` via `python-dotenv`. The server does not start if it is missing.
