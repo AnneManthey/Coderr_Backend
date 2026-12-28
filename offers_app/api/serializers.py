@@ -86,6 +86,7 @@ class OfferRetrieveSerializer(serializers.ModelSerializer):
     details = OfferDetailAbsoluteLinkSerializer(many=True, read_only=True)
     min_price = serializers.ReadOnlyField()
     min_delivery_time = serializers.ReadOnlyField()
+    user_details = UserDetailsSerializer(source="user", read_only=True)
 
     class Meta:
         model = Offer
@@ -100,6 +101,7 @@ class OfferRetrieveSerializer(serializers.ModelSerializer):
             "details",
             "min_price",
             "min_delivery_time",
+            "user_details",
         ]
 
 

@@ -64,7 +64,7 @@ class OfferDetailView(generics.RetrieveUpdateDestroyAPIView):
     PUT is not part of the API, it returns 405.
     """
 
-    queryset = offers_with_min_values()
+    queryset = offers_with_min_values().select_related("user")
     permission_classes = [IsAuthenticatedOrReadOnly, IsOfferOwnerOrReadOnly]
     http_method_names = ["get", "patch", "delete"]
 

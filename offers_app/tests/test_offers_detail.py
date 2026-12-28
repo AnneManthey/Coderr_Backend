@@ -52,6 +52,10 @@ class OfferRetrieveTests(OfferDetailTestBase):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
+    def test_offer_contains_user_details(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.data["user_details"]["username"], "business")
+
     def test_get_unknown_offer_returns_404(self):
         self.login(self.customer_token)
         url = reverse("offer-detail", kwargs={"pk": 9999})
