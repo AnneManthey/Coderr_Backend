@@ -37,7 +37,7 @@ class OfferDetailTestBase(OfferTestBase):
 
 
 class OfferRetrieveTests(OfferDetailTestBase):
-    """Tests for GET /api/offers/{id}/, incl. 401 and 404 for the view."""
+    """Tests for GET /api/offers/{id}/, incl. 404 for the view."""
 
     def test_get_offer_returns_200(self):
         self.login(self.customer_token)
@@ -48,9 +48,9 @@ class OfferRetrieveTests(OfferDetailTestBase):
         self.assertEqual(response.data["min_price"], 100)
         self.assertEqual(response.data["min_delivery_time"], 5)
 
-    def test_get_offer_without_token_returns_401(self):
+    def test_get_offer_without_token_returns_200(self):
         response = self.client.get(self.url)
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_get_unknown_offer_returns_404(self):
         self.login(self.customer_token)
@@ -104,6 +104,11 @@ class OfferUpdateTests(OfferDetailTestBase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(self.offer.title, "New title")
 
+    def test_patch_without_token_returns_401(self):
+        data = {"title": "New title"}
+        response = self.client.patch(self.url, data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
     def test_other_business_cannot_patch_returns_403(self):
         self.login(self.other_token)
         response = self.patch_basic_price()
@@ -143,6 +148,6 @@ class OfferDetailRetrieveTests(OfferDetailTestBase):
         self.assertEqual(response.data["offer_type"], "basic")
         self.assertIn("features", response.data)
 
-    def test_get_offerdetail_without_token_returns_401(self):
+    def test_get_offerdetail_without_token_returns_200(self):
         response = self.client.get(self.detail_url)
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)

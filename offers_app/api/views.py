@@ -2,7 +2,7 @@ from django.db.models import Min
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import generics
 from rest_framework.filters import OrderingFilter, SearchFilter
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticatedOrReadOnly
 
 from offers_app.models import Offer, OfferDetail
 
@@ -60,11 +60,12 @@ class OfferListCreateView(generics.ListCreateAPIView):
 class OfferDetailView(generics.RetrieveUpdateDestroyAPIView):
     """Shows, updates or deletes a single offer.
 
+    Reading is open so that guests can look at offers before they sign up.
     PUT is not part of the API, it returns 405.
     """
 
     queryset = offers_with_min_values()
-    permission_classes = [IsAuthenticated, IsOfferOwnerOrReadOnly]
+    permission_classes = [IsAuthenticatedOrReadOnly, IsOfferOwnerOrReadOnly]
     http_method_names = ["get", "patch", "delete"]
 
     def get_serializer_class(self):
@@ -75,8 +76,11 @@ class OfferDetailView(generics.RetrieveUpdateDestroyAPIView):
 
 
 class OfferDetailRetrieveView(generics.RetrieveAPIView):
-    """Shows a single package, login required."""
+    """Shows a single package.
+
+    Open to guests, because the offer page shows all packages.
+    """
 
     queryset = OfferDetail.objects.all()
     serializer_class = OfferDetailSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [AllowAny]
