@@ -57,4 +57,4 @@ class ReviewUpdateSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         """Answers with the full review."""
-        return ReviewSerializer(instance).data
+        return ReviewSerializer(instance, context=self.context).data

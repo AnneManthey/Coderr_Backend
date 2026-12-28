@@ -29,6 +29,16 @@ class ReviewUpdateTests(ReviewDetailTestBase):
         self.assertEqual(response.data["rating"], 5)
         self.assertEqual(response.data["description"], "Great")
 
+    def test_change_answers_with_full_picture_url(self):
+        self.customer.file = "profile_pictures/me.png"
+        self.customer.save()
+        self.login(self.customer)
+        response = self.patch_review({"rating": 5})
+        self.assertEqual(
+            response.data["reviewer_details"]["file"],
+            "http://testserver/media/profile_pictures/me.png",
+        )
+
     def test_changing_other_field_returns_400(self):
         self.login(self.customer)
         response = self.patch_review({"business_user": self.other.id})
