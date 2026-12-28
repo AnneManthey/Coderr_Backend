@@ -1,6 +1,11 @@
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 
+from demo_app.demo_data import DEMO_OFFERS, DEMO_REVIEWS
+from offers_app.models import Offer, OfferDetail
+from orders_app.models import Order
+from reviews_app.models import Review
+
 User = get_user_model()
 
 # Public on purpose: the frontend offers a one-click login with these
@@ -8,8 +13,25 @@ User = get_user_model()
 DEMO_PASSWORD = "coderr-demo"
 
 DEMO_ACCOUNTS = [
-    ("demo_customer", "customer"),
-    ("demo_business", "business"),
+    ("demo_customer", "customer", "Kim", "Berger"),
+    ("demo_business", "business", "Alex", "Winter"),
+]
+
+# Example customers who only exist to write reviews.
+DEMO_REVIEWERS = [
+    ("demo_lena", "customer", "Lena", "Vogt"),
+    ("demo_tom", "customer", "Tom", "Reuter"),
+    ("demo_mira", "customer", "Mira", "Sander"),
+]
+
+PACKAGE_TYPES = ["basic", "standard", "premium"]
+
+ORDER_STATUSES = [
+    "in_progress",
+    "in_progress",
+    "completed",
+    "completed",
+    "cancelled",
 ]
 
 
@@ -19,20 +41,92 @@ class Command(BaseCommand):
     help = "Creates or resets the Coderr demo data."
 
     def handle(self, *args, **options) -> None:
-        """Seeds both demo accounts."""
-        for username, user_type in DEMO_ACCOUNTS:
-            self._seed_account(username, user_type)
+        """Seeds the demo accounts, offers, orders and reviews."""
+        accounts = self._seed_accounts(DEMO_ACCOUNTS, DEMO_PASSWORD)
+        accounts |= self._seed_accounts(DEMO_REVIEWERS, None)
+        business = accounts["demo_business"]
+        self._seed_offers(business)
+        self._seed_orders(accounts["demo_customer"], business)
+        self._seed_reviews(accounts, business)
 
-    def _seed_account(self, username: str, user_type: str) -> None:
-        """Creates or overwrites one demo account."""
+    def _seed_accounts(self, entries: list, password: str | None) -> dict:
+        """Creates or overwrites accounts, keyed by username."""
+        return {
+            entry[0]: self._seed_account(*entry, password)
+            for entry in entries
+        }
+
+    def _seed_account(
+        self,
+        username: str,
+        user_type: str,
+        first_name: str,
+        last_name: str,
+        password: str | None,
+    ):
+        """Creates or overwrites one account, None blocks the login."""
         user, _ = User.objects.update_or_create(
             username=username,
             defaults={
                 "type": user_type,
+                "first_name": first_name,
+                "last_name": last_name,
                 "email": f"{username}@example.com",
                 "is_staff": False,
                 "is_superuser": False,
             },
         )
-        user.set_password(DEMO_PASSWORD)
+        user.set_password(password)
         user.save()
+        return user
+
+    def _seed_offers(self, business) -> None:
+        """Creates the demo offers of the business account."""
+        for data in DEMO_OFFERS:
+            offer = Offer.objects.create(
+                user=business,
+                title=data["title"],
+                description=data["description"],
+            )
+            self._seed_packages(offer, data)
+
+    def _seed_packages(self, offer: Offer, data: dict) -> None:
+        """Creates the three packages of one offer."""
+        for index, offer_type in enumerate(PACKAGE_TYPES):
+            OfferDetail.objects.create(
+                offer=offer,
+                offer_type=offer_type,
+                title=f"{offer.title} {offer_type.title()}",
+                price=data["prices"][index],
+                delivery_time_in_days=data["days"][index],
+                revisions=data["revisions"][index],
+                features=data["features"][: index + 1],
+            )
+
+    def _seed_orders(self, customer, business) -> None:
+        """Orders one basic package per status entry."""
+        packages = OfferDetail.objects.filter(
+            offer__user=business, offer_type="basic"
+        ).order_by("id")
+        for package, status in zip(packages, ORDER_STATUSES):
+            Order.objects.create(
+                customer_user=customer,
+                business_user=business,
+                title=package.title,
+                revisions=package.revisions,
+                delivery_time_in_days=package.delivery_time_in_days,
+                price=package.price,
+                features=package.features,
+                offer_type=package.offer_type,
+                status=status,
+            )
+
+    def _seed_reviews(self, accounts: dict, business) -> None:
+        """Creates the reviews about the demo business."""
+        for username, rating, description in DEMO_REVIEWS:
+            Review.objects.create(
+                business_user=business,
+                reviewer=accounts[username],
+                rating=rating,
+                description=description,
+            )
