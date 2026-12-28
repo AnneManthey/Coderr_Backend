@@ -1,11 +1,14 @@
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
 
+from auth_app.api.serializers import UserDetailsSerializer
 from reviews_app.models import Review
 
 
 class ReviewSerializer(serializers.ModelSerializer):
     """Reads and creates reviews."""
+
+    reviewer_details = UserDetailsSerializer(source="reviewer", read_only=True)
 
     class Meta:
         model = Review
@@ -17,6 +20,7 @@ class ReviewSerializer(serializers.ModelSerializer):
             "description",
             "created_at",
             "updated_at",
+            "reviewer_details",
         ]
         read_only_fields = ["reviewer"]
 

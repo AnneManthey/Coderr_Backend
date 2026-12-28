@@ -105,3 +105,11 @@ class CustomerProfileSerializer(ProfileBaseSerializer):
             "uploaded_at",
             "type",
         ]
+
+
+class UserDetailsSerializer(serializers.ModelSerializer):
+    """Public name and picture of a user, without contact data."""
+
+    class Meta:
+        model = User
+        fields = ["first_name", "last_name", "username", "file"]

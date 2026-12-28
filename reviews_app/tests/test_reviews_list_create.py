@@ -101,6 +101,15 @@ class ReviewListTests(ReviewTestBase):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
+    def test_list_contains_reviewer_details_without_contact_data(self):
+        response = self.client.get(self.url)
+        details = response.data[0]["reviewer_details"]
+        self.assertEqual(
+            set(details), {"first_name", "last_name", "username", "file"}
+        )
+        self.assertEqual(details["username"], "other")
+        self.assertIsNone(details["file"])
+
     def test_filter_by_business_user(self):
         ids = self.get_ids(f"business_user_id={self.business.id}")
         self.assertEqual(len(ids), 2)

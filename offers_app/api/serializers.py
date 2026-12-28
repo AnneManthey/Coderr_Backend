@@ -1,7 +1,7 @@
-from django.contrib.auth import get_user_model
 from django.db import transaction
 from rest_framework import serializers
 
+from auth_app.api.serializers import UserDetailsSerializer
 from offers_app.models import Offer, OfferDetail
 
 OFFER_TYPES = {"basic", "standard", "premium"}
@@ -45,14 +45,6 @@ class OfferDetailAbsoluteLinkSerializer(serializers.ModelSerializer):
     class Meta:
         model = OfferDetail
         fields = ["id", "url"]
-
-
-class UserDetailsSerializer(serializers.ModelSerializer):
-    """Name and picture of the offer owner, without contact data."""
-
-    class Meta:
-        model = get_user_model()
-        fields = ["first_name", "last_name", "username", "file"]
 
 
 class OfferListSerializer(serializers.ModelSerializer):
