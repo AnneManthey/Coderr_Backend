@@ -1,7 +1,9 @@
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
+from django.db import transaction
+from django.db.models import Q
 
-from demo_app.demo_data import DEMO_OFFERS, DEMO_REVIEWS
+from demo_app.demo_data import DEMO_OFFERS, DEMO_PROFILES, DEMO_REVIEWS
 from offers_app.models import Offer, OfferDetail
 from orders_app.models import Order
 from reviews_app.models import Review
@@ -24,6 +26,16 @@ DEMO_REVIEWERS = [
     ("demo_mira", "customer", "Mira", "Sander"),
 ]
 
+# Fields a visitor can edit in the profile, reset on every run.
+EMPTY_PROFILE = {
+    "location": "",
+    "tel": "",
+    "description": "",
+    "working_hours": "",
+    "file": "",
+    "uploaded_at": None,
+}
+
 PACKAGE_TYPES = ["basic", "standard", "premium"]
 
 ORDER_STATUSES = [
@@ -40,10 +52,12 @@ class Command(BaseCommand):
 
     help = "Creates or resets the Coderr demo data."
 
+    @transaction.atomic
     def handle(self, *args, **options) -> None:
         """Seeds the demo accounts, offers, orders and reviews."""
         accounts = self._seed_accounts(DEMO_ACCOUNTS, DEMO_PASSWORD)
         accounts |= self._seed_accounts(DEMO_REVIEWERS, None)
+        self._delete_demo_content(accounts.values())
         business = accounts["demo_business"]
         self._seed_offers(business)
         self._seed_orders(accounts["demo_customer"], business)
@@ -68,6 +82,8 @@ class Command(BaseCommand):
         user, _ = User.objects.update_or_create(
             username=username,
             defaults={
+                **EMPTY_PROFILE,
+                **DEMO_PROFILES.get(username, {}),
                 "type": user_type,
                 "first_name": first_name,
                 "last_name": last_name,
@@ -79,6 +95,16 @@ class Command(BaseCommand):
         user.set_password(password)
         user.save()
         return user
+
+    def _delete_demo_content(self, users) -> None:
+        """Removes offers, orders and reviews of the demo accounts."""
+        Offer.objects.filter(user__in=users).delete()
+        Order.objects.filter(
+            Q(customer_user__in=users) | Q(business_user__in=users)
+        ).delete()
+        Review.objects.filter(
+            Q(reviewer__in=users) | Q(business_user__in=users)
+        ).delete()
 
     def _seed_offers(self, business) -> None:
         """Creates the demo offers of the business account."""

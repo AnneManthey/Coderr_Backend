@@ -1,7 +1,10 @@
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import TestCase
 
+from demo_app.management.commands.seed_demo import Command
 from offers_app.models import Offer, OfferDetail
 from orders_app.models import Order
 from reviews_app.models import Review
@@ -112,3 +115,103 @@ class SeedDemoReviewTests(TestCase):
             with self.subTest(reviewer=review.reviewer.username):
                 self.assertEqual(review.reviewer.type, "customer")
                 self.assertFalse(review.reviewer.has_usable_password())
+
+
+class SeedDemoResetTests(TestCase):
+    """Tests for running seed_demo again."""
+
+    def setUp(self):
+        call_command("seed_demo", verbosity=0)
+
+    def _snapshot(self):
+        """Returns the demo data without the ids of recreated rows."""
+        return [
+            sorted(User.objects.values_list("id", "username", "location")),
+            sorted(Offer.objects.values_list("title", "description")),
+            sorted(OfferDetail.objects.values_list("title", "price")),
+            sorted(Order.objects.values_list("title", "status")),
+            sorted(Review.objects.values_list("reviewer_id", "rating")),
+        ]
+
+    def test_second_run_leaves_the_same_data(self):
+        """No duplicates, and the account ids stay the same."""
+        before = self._snapshot()
+
+        call_command("seed_demo", verbosity=0)
+
+        self.assertEqual(self._snapshot(), before)
+
+    def test_second_run_undoes_changes_of_visitors(self):
+        """Edited, added and deleted demo data is restored."""
+        before = self._snapshot()
+        business = User.objects.get(username="demo_business")
+        business.location = "Nirgendwo"
+        business.save()
+        Offer.objects.create(user=business, title="Extra")
+        Order.objects.update(status="cancelled")
+        Review.objects.filter(reviewer__username="demo_customer").delete()
+
+        call_command("seed_demo", verbosity=0)
+
+        self.assertEqual(self._snapshot(), before)
+
+
+class SeedDemoForeignDataTests(TestCase):
+    """Tests that seed_demo leaves other accounts alone."""
+
+    def test_keeps_accounts_and_data_of_others(self):
+        """Offer, order and review between real users survive."""
+        seller = User.objects.create_user(
+            username="real_seller",
+            email="seller@test.de",
+            type="business",
+            location="Köln",
+        )
+        buyer = User.objects.create_user(
+            username="real_buyer", email="buyer@test.de", type="customer"
+        )
+        offer = Offer.objects.create(user=seller, title="Real offer")
+        order = Order.objects.create(
+            customer_user=buyer,
+            business_user=seller,
+            title="Real order",
+            revisions=1,
+            delivery_time_in_days=2,
+            price=10,
+            offer_type="basic",
+        )
+        review = Review.objects.create(
+            business_user=seller,
+            reviewer=buyer,
+            rating=2,
+            description="Real review",
+        )
+
+        call_command("seed_demo", verbosity=0)
+
+        seller.refresh_from_db()
+        self.assertEqual(seller.location, "Köln")
+        self.assertTrue(Offer.objects.filter(pk=offer.pk).exists())
+        self.assertTrue(Order.objects.filter(pk=order.pk).exists())
+        self.assertTrue(Review.objects.filter(pk=review.pk).exists())
+
+
+class SeedDemoTransactionTests(TestCase):
+    """Tests for a run of seed_demo that fails halfway."""
+
+    def test_failed_run_keeps_the_previous_data(self):
+        """Nothing is deleted or changed if a later step fails."""
+        call_command("seed_demo", verbosity=0)
+        User.objects.filter(username="demo_business").update(
+            location="Edited"
+        )
+
+        with patch.object(
+            Command, "_seed_reviews", side_effect=RuntimeError
+        ):
+            with self.assertRaises(RuntimeError):
+                call_command("seed_demo", verbosity=0)
+
+        business = User.objects.get(username="demo_business")
+        self.assertEqual(business.location, "Edited")
+        self.assertEqual(Review.objects.count(), 4)

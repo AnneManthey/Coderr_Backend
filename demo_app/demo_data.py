@@ -78,3 +78,11 @@ DEMO_REVIEWS = [
     ("demo_tom", 5, "Ich komme gern wieder."),
     ("demo_mira", 3, "Solide Arbeit, die Lieferung kam etwas spät."),
 ]
+
+DEMO_PROFILES = {
+    "demo_business": {
+        "location": "Leipzig",
+        "description": "Design, Web und Text aus einer Hand.",
+        "working_hours": "9 bis 17 Uhr",
+    },
+}
