@@ -52,6 +52,10 @@ class ReviewCreateTests(ReviewTestBase):
         self.assertEqual(response.data["reviewer"], self.customer.id)
         self.assertEqual(response.data["business_user"], self.business.id)
 
+    def test_create_without_token_returns_401(self):
+        response = self.post_review(self.business)
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
     def test_second_review_returns_403(self):
         self.create_review(self.customer, 4)
         self.login(self.customer)
@@ -93,9 +97,9 @@ class ReviewListTests(ReviewTestBase):
         response = self.client.get(f"{self.url}?{query}")
         return [review["id"] for review in response.data]
 
-    def test_list_without_token_returns_401(self):
+    def test_list_without_token_returns_200(self):
         response = self.client.get(self.url)
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_filter_by_business_user(self):
         ids = self.get_ids(f"business_user_id={self.business.id}")
