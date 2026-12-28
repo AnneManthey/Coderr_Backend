@@ -38,6 +38,14 @@ class OfferQueryTestBase(OfferTestBase):
 class OfferQueryTests(OfferQueryTestBase):
     """Tests for the query parameters of GET /api/offers/."""
 
+    def test_user_details_contain_file_but_no_contact_data(self):
+        response = self.client.get(self.url)
+        user_details = response.data["results"][0]["user_details"]
+        self.assertEqual(
+            set(user_details), {"first_name", "last_name", "username", "file"}
+        )
+        self.assertIsNone(user_details["file"])
+
     def test_list_contains_min_values_and_user_details(self):
         response = self.client.get(f"{self.url}?ordering=min_price")
         logo = response.data["results"][0]

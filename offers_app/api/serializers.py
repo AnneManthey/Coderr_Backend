@@ -48,11 +48,11 @@ class OfferDetailAbsoluteLinkSerializer(serializers.ModelSerializer):
 
 
 class UserDetailsSerializer(serializers.ModelSerializer):
-    """Name data of the offer owner, used in the offer list."""
+    """Name and picture of the offer owner, without contact data."""
 
     class Meta:
         model = get_user_model()
-        fields = ["first_name", "last_name", "username"]
+        fields = ["first_name", "last_name", "username", "file"]
 
 
 class OfferListSerializer(serializers.ModelSerializer):
