@@ -19,7 +19,7 @@ class ReviewListCreateView(generics.ListCreateAPIView):
     Reading is open, because guests see the reviews on the offer page.
     """
 
-    queryset = Review.objects.all()
+    queryset = Review.objects.select_related("reviewer")
     serializer_class = ReviewSerializer
     permission_classes = [
         IsAuthenticatedOrReadOnly,

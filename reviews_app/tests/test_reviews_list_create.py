@@ -110,6 +110,10 @@ class ReviewListTests(ReviewTestBase):
         self.assertEqual(details["username"], "other")
         self.assertIsNone(details["file"])
 
+    def test_list_needs_one_query(self):
+        with self.assertNumQueries(1):
+            self.client.get(self.url)
+
     def test_filter_by_business_user(self):
         ids = self.get_ids(f"business_user_id={self.business.id}")
         self.assertEqual(len(ids), 2)

@@ -81,15 +81,15 @@ All paths start with `/api/`.
 | GET | `/profiles/customer/` | login | List customer profiles |
 | GET | `/offers/` | open | List offers (paginated, filter, search, sort) |
 | POST | `/offers/` | business | Create an offer with exactly three packages |
-| GET | `/offers/{id}/` | login | Show an offer |
+| GET | `/offers/{id}/` | open | Show an offer |
 | PATCH, DELETE | `/offers/{id}/` | owner | Update or delete an offer |
-| GET | `/offerdetails/{id}/` | login | Show a single package |
+| GET | `/offerdetails/{id}/` | open | Show a single package |
 | GET | `/orders/` | login | List your own orders |
 | POST | `/orders/` | customer | Order a package with `offer_detail_id` |
 | PATCH | `/orders/{id}/` | business of the order | Change the order status |
 | GET | `/order-count/{business_user_id}/` | login | Count running orders of a business user |
 | GET | `/completed-order-count/{business_user_id}/` | login | Count completed orders of a business user |
-| GET | `/reviews/` | login | List reviews (filter, sort) |
+| GET | `/reviews/` | open | List reviews (filter, sort) |
 | POST | `/reviews/` | customer | Review a business user |
 | PATCH, DELETE | `/reviews/{id}/` | author | Update or delete a review |
 | GET | `/base-info/` | open | Review count, average rating, business and offer count |
@@ -108,6 +108,7 @@ Query parameters:
 - CORS allows `http://localhost:4200` and `http://127.0.0.1:5500`.
 - A user without a customer profile gets 403 when writing a review, a second review for the same business user gets 403.
 - Password strength rules are not enforced on registration.
+- Offers, packages and reviews can be read without login, because guests browse them in the frontend. This differs from the course documentation; the Git tag `course-submission` holds the submitted state.
 - The frontend is not part of this repository.
 
 ## Tests

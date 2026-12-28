@@ -46,6 +46,10 @@ class OfferQueryTests(OfferQueryTestBase):
         )
         self.assertIsNone(user_details["file"])
 
+    def test_list_needs_three_queries(self):
+        with self.assertNumQueries(3):
+            self.client.get(self.url)
+
     def test_list_contains_min_values_and_user_details(self):
         response = self.client.get(f"{self.url}?ordering=min_price")
         logo = response.data["results"][0]
