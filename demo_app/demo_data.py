@@ -49,7 +49,7 @@ DEMO_OFFERS = [
         "prices": (70, 130, 240),
         "days": (2, 4, 6),
         "revisions": (1, 2, 3),
-        "image": "offer-expet.png",
+        "image": "offer-expert.png",
     },
     {
         "title": "Python-Backend",
@@ -79,7 +79,7 @@ DEMO_OFFERS = [
         "prices": (80, 160, 300),
         "days": (1, 3, 5),
         "revisions": (1, 1, 2),
-        "image": "offer-expet.png",
+        "image": "offer-expert.png",
     },
 ]
 

@@ -10,6 +10,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from rest_framework.test import APITestCase
 
+from demo_app.demo_data import DEMO_OFFERS
 from demo_app.management.commands.seed_demo import Command
 from offers_app.models import Offer, OfferDetail
 from orders_app.models import Order
@@ -282,3 +283,5 @@ class SeedDemoImageTests(TestCase):
         for name in second:
             self.assertTrue(name)
             self.assertTrue(default_storage.exists(name))
+        _, files = default_storage.listdir("offer_images/demo")
+        self.assertCountEqual(files, {o["image"] for o in DEMO_OFFERS})
