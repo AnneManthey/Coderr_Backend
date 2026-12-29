@@ -1,5 +1,8 @@
 from collections.abc import Iterable
+from pathlib import Path
 
+from django.core.files import File
+from django.core.files.storage import default_storage
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.db.models import Q
@@ -40,6 +43,8 @@ EMPTY_PROFILE = {
     "file": "",
     "uploaded_at": None,
 }
+
+IMAGE_SOURCE = Path(__file__).resolve().parents[2] / "demo_images"
 
 PACKAGE_TYPES = ["basic", "standard", "premium"]
 
@@ -134,8 +139,17 @@ class Command(BaseCommand):
                 user=business,
                 title=data["title"],
                 description=data["description"],
+                image=self._store_image(data["image"]),
             )
             self._seed_packages(offer, data)
+
+    def _store_image(self, name: str) -> str:
+        """Copies a demo picture into the media storage, only once."""
+        target = f"offer_images/demo/{name}"
+        if not default_storage.exists(target):
+            with (IMAGE_SOURCE / name).open("rb") as picture:
+                default_storage.save(target, File(picture))
+        return target
 
     def _seed_packages(self, offer: Offer, data: dict) -> None:
         """Creates the three packages of one offer."""

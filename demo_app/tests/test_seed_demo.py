@@ -1,9 +1,12 @@
+import unittest
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.core.files.storage import default_storage
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from rest_framework.test import APITestCase
 
@@ -16,6 +19,15 @@ User = get_user_model()
 
 # Public demo password, the frontend relies on it.
 DEMO_PASSWORD = "coderr-demo"
+
+
+def setUpModule():
+    """Keeps the seeded pictures out of the real media folder."""
+    folder = TemporaryDirectory()
+    settings = override_settings(MEDIA_ROOT=folder.name)
+    settings.enable()
+    unittest.addModuleCleanup(folder.cleanup)
+    unittest.addModuleCleanup(settings.disable)
 
 
 class SeedDemoAccountTests(TestCase):
@@ -253,3 +265,20 @@ class SeedDemoClashTests(TestCase):
 
         user = User.objects.get(username="demo_tom")
         self.assertEqual(user.email, "tom@test.de")
+
+
+class SeedDemoImageTests(TestCase):
+    """Tests for the pictures of the demo offers."""
+
+    def test_every_offer_has_a_picture_even_after_a_second_run(self):
+        """The files exist, and seeding again creates no copies."""
+        call_command("seed_demo", verbosity=0)
+        first = sorted(Offer.objects.values_list("image", flat=True))
+
+        call_command("seed_demo", verbosity=0)
+
+        second = sorted(Offer.objects.values_list("image", flat=True))
+        self.assertEqual(second, first)
+        for name in second:
+            self.assertTrue(name)
+            self.assertTrue(default_storage.exists(name))

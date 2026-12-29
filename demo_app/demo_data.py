@@ -7,20 +7,22 @@ it. Revisions of -1 mean unlimited.
 
 DEMO_OFFERS = [
     {
-        "title": "Logo-Design",
-        "description": "Ein Logo, das zu dir und deinem Angebot passt.",
-        "features": ["Logo-Entwurf", "Visitenkarte", "Briefpapier"],
+        "title": "API-Anbindung",
+        "description": "Ich verbinde deine App sauber mit externen Diensten.",
+        "features": ["Anbindung", "Fehlerbehandlung", "Dokumentation"],
         "prices": (90, 180, 320),
         "days": (3, 5, 7),
         "revisions": (1, 3, -1),
+        "image": "offer-api.png",
     },
     {
-        "title": "Textkorrektur",
-        "description": "Ich prüfe deine Texte auf Fehler und Stil.",
-        "features": ["Rechtschreibung", "Stil", "Gliederung"],
+        "title": "Code-Review",
+        "description": "Ich prüfe deinen Code auf Fehler und Lesbarkeit.",
+        "features": ["Fehlersuche", "Lesbarkeit", "Architektur"],
         "prices": (30, 60, 110),
         "days": (1, 2, 3),
         "revisions": (1, 2, 3),
+        "image": "offer-python.png",
     },
     {
         "title": "Landingpage",
@@ -29,6 +31,7 @@ DEMO_OFFERS = [
         "prices": (450, 800, 1400),
         "days": (7, 10, 14),
         "revisions": (1, 2, 4),
+        "image": "offer-custom-website.png",
     },
     {
         "title": "Online-Shop",
@@ -37,30 +40,37 @@ DEMO_OFFERS = [
         "prices": (1200, 2200, 3800),
         "days": (14, 21, 30),
         "revisions": (1, 2, 3),
+        "image": "offer-fullstack.png",
     },
     {
-        "title": "Social-Media-Grafiken",
-        "description": "Einheitliche Grafiken für deine Kanäle.",
-        "features": ["Beiträge", "Stories", "Vorlagen"],
+        "title": "Website-Pflege",
+        "description": "Updates und Korrekturen für deine Website.",
+        "features": ["Updates", "Backups", "Monitoring"],
         "prices": (70, 130, 240),
         "days": (2, 4, 6),
         "revisions": (1, 2, 3),
+        "image": "offer-expet.png",
     },
     {
-        "title": "Produktfotografie",
-        "description": "Fotos, auf denen deine Produkte gut aussehen.",
-        "features": ["Freisteller", "Detailaufnahmen", "Szenenbilder"],
-        "prices": (150, 280, 520),
+        "title": "Python-Backend",
+        "description": "Ein Backend mit Django, passend zu deiner App.",
+        "features": ["Datenmodell", "REST-API", "Tests"],
+        "prices": (350, 650, 1100),
         "days": (5, 7, 10),
         "revisions": (1, 2, 3),
+        "image": "offer-python.png",
     },
     {
-        "title": "Erklärvideo",
-        "description": "Ein kurzes Video, das deine Idee verständlich macht.",
-        "features": ["Animation", "Sprecher", "Untertitel"],
-        "prices": (400, 750, 1300),
+        "title": "Full-Stack-Webanwendung",
+        "description": (
+            "Frontend und Backend deiner Anwendung "
+            "aus einer Hand."
+        ),
+        "features": ["Oberfläche", "Schnittstelle", "Deployment"],
+        "prices": (900, 1800, 3200),
         "days": (10, 14, 21),
         "revisions": (1, 2, 3),
+        "image": "offer-webentwicklung.png",
     },
     {
         "title": "SEO-Check",
@@ -69,6 +79,7 @@ DEMO_OFFERS = [
         "prices": (80, 160, 300),
         "days": (1, 3, 5),
         "revisions": (1, 1, 2),
+        "image": "offer-expet.png",
     },
 ]
 
@@ -82,7 +93,7 @@ DEMO_REVIEWS = [
 DEMO_PROFILES = {
     "demo_business": {
         "location": "Leipzig",
-        "description": "Design, Web und Text aus einer Hand.",
+        "description": "Web-Entwicklung aus einer Hand.",
         "working_hours": "9 bis 17 Uhr",
     },
 }
