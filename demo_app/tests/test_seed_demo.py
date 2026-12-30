@@ -8,6 +8,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from demo_app.demo_data import DEMO_OFFERS
@@ -117,6 +118,13 @@ class SeedDemoReviewTests(TestCase):
         self.assertGreaterEqual(self.reviews.count(), 4)
         ratings = set(self.reviews.values_list("rating", flat=True))
         self.assertGreater(len(ratings), 1)
+
+    def test_reviews_are_from_different_months(self):
+        """The dates look natural and none lies in the future."""
+        dates = [review.updated_at for review in self.reviews]
+        months = {(date.year, date.month) for date in dates}
+        self.assertEqual(len(months), len(dates))
+        self.assertLess(max(dates), timezone.now())
 
     def test_demo_customer_has_written_one_review(self):
         """The demo login can try editing and deleting a review."""

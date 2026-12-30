@@ -1,4 +1,5 @@
 from collections.abc import Iterable
+from datetime import timedelta
 from pathlib import Path
 
 from django.core.files import File
@@ -6,6 +7,7 @@ from django.core.files.storage import default_storage
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.db.models import Q
+from django.utils import timezone
 
 from auth_app.models import User
 from demo_app.demo_data import (
@@ -189,10 +191,21 @@ class Command(BaseCommand):
         self, accounts: dict[str, User], business: User
     ) -> None:
         """Creates the reviews about the demo business."""
-        for username, rating, description in DEMO_REVIEWS:
-            Review.objects.create(
+        for username, rating, age, description in DEMO_REVIEWS:
+            review = Review.objects.create(
                 business_user=business,
                 reviewer=accounts[username],
                 rating=rating,
                 description=description,
             )
+            self._backdate_review(review, age)
+
+    def _backdate_review(self, review: Review, days: int) -> None:
+        """Moves a review into the past.
+
+        Saving always sets the current time, only update() skips that.
+        """
+        date = timezone.now() - timedelta(days=days)
+        Review.objects.filter(pk=review.pk).update(
+            created_at=date, updated_at=date
+        )
