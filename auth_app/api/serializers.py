@@ -8,7 +8,9 @@ from demo_app.demo_data import DEMO_LOGINS
 class RegistrationSerializer(serializers.ModelSerializer):
     """Validates registration data and creates a new user."""
 
-    repeated_password = serializers.CharField(write_only=True)
+    repeated_password = serializers.CharField(
+        write_only=True, trim_whitespace=False
+    )
 
     class Meta:
         model = User
@@ -19,7 +21,10 @@ class RegistrationSerializer(serializers.ModelSerializer):
             "repeated_password",
             "type",
         ]
-        extra_kwargs = {"password": {"write_only": True}}
+        # The login does not trim either, so spaces have to be kept.
+        extra_kwargs = {
+            "password": {"write_only": True, "trim_whitespace": False}
+        }
 
     def validate(self, attrs: dict) -> dict:
         """Ensures both passwords match."""

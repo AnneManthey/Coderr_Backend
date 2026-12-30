@@ -25,6 +25,13 @@ class RegistrationTests(APITestCase):
             self.assertIn(key, response.data)
         self.assertEqual(User.objects.get(username="jane").type, "customer")
 
+    def test_password_keeps_spaces_at_the_edges(self):
+        self.data["password"] = " abc "
+        self.data["repeated_password"] = " abc "
+        self.client.post(self.url, self.data, format="json")
+        user = User.objects.get(username="jane")
+        self.assertTrue(user.check_password(" abc "))
+
     def test_password_mismatch_returns_400(self):
         self.data["repeated_password"] = "other"
         response = self.client.post(self.url, self.data, format="json")
