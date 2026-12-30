@@ -10,6 +10,7 @@ from django.db.models import Q
 from auth_app.models import User
 from demo_app.demo_data import (
     DEMO_OFFERS,
+    DEMO_PICTURES,
     DEMO_PROFILES,
     DEMO_REVIEWS,
     demo_email,
@@ -40,7 +41,6 @@ EMPTY_PROFILE = {
     "tel": "",
     "description": "",
     "working_hours": "",
-    "file": "",
     "uploaded_at": None,
 }
 
@@ -110,6 +110,9 @@ class Command(BaseCommand):
             defaults={
                 **EMPTY_PROFILE,
                 **DEMO_PROFILES.get(username, {}),
+                "file": self._store_image(
+                    "profile_pictures", DEMO_PICTURES[username]
+                ),
                 "type": user_type,
                 "first_name": first_name,
                 "last_name": last_name,
@@ -139,13 +142,13 @@ class Command(BaseCommand):
                 user=business,
                 title=data["title"],
                 description=data["description"],
-                image=self._store_image(data["image"]),
+                image=self._store_image("offer_images", data["image"]),
             )
             self._seed_packages(offer, data)
 
-    def _store_image(self, name: str) -> str:
+    def _store_image(self, folder: str, name: str) -> str:
         """Copies a demo picture into the media storage, only once."""
-        target = f"offer_images/demo/{name}"
+        target = f"{folder}/demo/{name}"
         if not default_storage.exists(target):
             with (IMAGE_SOURCE / name).open("rb") as picture:
                 default_storage.save(target, File(picture))

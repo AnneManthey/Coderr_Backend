@@ -98,6 +98,14 @@ DEMO_PROFILES = {
     },
 }
 
+DEMO_PICTURES = {
+    "demo_customer": "profile-kim.png",
+    "demo_business": "profile-alex.png",
+    "demo_lena": "profile-lena.png",
+    "demo_tom": "profile-tom.png",
+    "demo_mira": "profile-mira.png",
+}
+
 DEMO_LOGINS = ("demo_customer", "demo_business")
 
 

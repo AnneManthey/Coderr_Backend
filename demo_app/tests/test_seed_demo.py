@@ -285,3 +285,23 @@ class SeedDemoImageTests(TestCase):
             self.assertTrue(default_storage.exists(name))
         _, files = default_storage.listdir("offer_images/demo")
         self.assertCountEqual(files, {o["image"] for o in DEMO_OFFERS})
+
+
+class SeedDemoProfilePictureTests(TestCase):
+    """Tests for the profile pictures of the demo accounts."""
+
+    def test_every_account_gets_its_picture_back(self):
+        """All files exist, a picture of a visitor is replaced."""
+        call_command("seed_demo", verbosity=0)
+        accounts = User.objects.filter(username__startswith="demo_")
+        before = dict(accounts.values_list("username", "file"))
+        accounts.filter(username="demo_business").update(file="other.png")
+
+        call_command("seed_demo", verbosity=0)
+
+        after = dict(accounts.values_list("username", "file"))
+        self.assertEqual(after, before)
+        self.assertEqual(len(set(after.values())), 5)
+        for name in after.values():
+            self.assertTrue(name)
+            self.assertTrue(default_storage.exists(name))
